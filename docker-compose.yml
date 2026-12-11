@@ -1,0 +1,26 @@
+# Runs the two "infrastructure" services QRun needs.
+# Our own code (API, worker, web) runs on the PC for now, so it's easy to debug.
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: qrun
+      POSTGRES_PASSWORD: qrun
+      POSTGRES_DB: qrun
+    ports:
+      - "55432:5432"   # PC port 55432 (5432 and 5433 already used on this PC)
+    volumes:
+      - pgdata:/var/lib/postgresql/data       # keeps data after restart
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql  # creates tables on first start
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U qrun"]
+      interval: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+
+volumes:
+  pgdata:

@@ -1,0 +1,3 @@
+qiskit
+redis
+psycopg[binary]
